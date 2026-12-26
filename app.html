@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!--braise:2-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Braise</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M17 2c1 7 9 10 9 18a10 10 0 0 1-20 0c0-5 3-7 5-11 2 2 3 3 3 5 3-3 4-7 3-12z' fill='%23f08a3c'/><circle cx='16' cy='22' r='4.500' fill='%23ffe0a3'/></svg>">
+<style>
+:root { --night:#16211f; --moss:#20302c; --bark:#2c403a; --line:#3b524a; --cream:#f5ead6; --dim:#a9b9ae; --ember:#f08a3c; --glow:#ffd08a }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; height:100vh; background:var(--night); color:var(--cream); font:15px/1.5 "Segoe UI",sans-serif }
+button,input { font:inherit; color:inherit }
+button { border:0; border-radius:99px; padding:8px 16px; cursor:pointer; background:var(--bark) }
+button:hover { filter:brightness(1.15) }
+:focus-visible { outline:2px solid var(--glow); outline-offset:2px }
+.warm { background:var(--ember); color:#2a1505; font-weight:600 }
+input { width:100%; min-width:0; border:1px solid var(--line); border-radius:14px; padding:11px 16px; background:var(--night) }
+input::placeholder { color:var(--dim) }
+h1,h2,h3,p { margin:0 }
+h1,h2,h3 { font-family:Georgia,serif; font-weight:600 }
+.avatar { flex:none; display:inline-grid; place-items:center; width:36px; height:36px; border-radius:50%; color:#1b1b16; font-weight:700 }
+.empty { color:var(--dim) }
+
+#login { height:100%; display:grid; place-content:center; gap:14px; width:min(340px,90vw); margin:auto }
+#login h1 { font-size:52px; line-height:1; color:var(--ember) }
+
+#app { height:100%; display:grid; grid-template:auto 1fr / 1fr 330px }
+#top { grid-column:1/-1; display:flex; align-items:center; gap:20px; padding:14px 22px; border-bottom:1px solid var(--line) }
+#top h1 { font-size:22px; color:var(--ember) }
+#tabs { display:flex; gap:6px; flex:1 }
+#tabs button { background:none; color:var(--dim) }
+#tabs [aria-current=true] { background:var(--cream); color:var(--night); font-weight:600 }
+#tabs .unread { color:var(--glow); font-weight:700 }
+#tabs .unread::after { content:" •" }
+#count { color:var(--dim) }
+
+#talk { display:flex; flex-direction:column; min-height:0; min-width:0 }
+#messages { flex:1; overflow:auto; padding:22px; display:flex; flex-direction:column; gap:12px }
+article { display:flex; gap:10px; max-width:78% }
+article.mine { align-self:flex-end; flex-direction:row-reverse }
+.bubble { min-width:0; background:var(--moss); padding:9px 14px; border-radius:4px 16px 16px 16px }
+.mine .bubble { background:#57351d; border-radius:16px 4px 16px 16px }
+.bubble header { display:flex; gap:10px; align-items:baseline }
+.bubble time { color:var(--dim); font-size:12px }
+.mine time { color:#d9b896 }
+.bubble p { white-space:pre-wrap; overflow-wrap:anywhere }
+#stage { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px; padding:14px 22px 0; max-height:58%; overflow:auto }
+#stage:empty { display:none }
+figure { margin:0; background:#0c1211; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; min-height:0 }
+figure video { width:100%; min-height:0; flex:1; max-height:44vh; object-fit:contain }
+figure:fullscreen video { max-height:none }
+figcaption { display:flex; align-items:center; justify-content:space-between; padding:6px 8px 6px 14px }
+a { color:var(--glow) }
+#emoji { display:flex; flex-wrap:wrap; gap:4px; padding:0 22px }
+#emoji button { padding:4px 8px; font-size:20px; background:none }
+#sounds { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0 }
+#sounds button { padding:8px 10px; border-radius:12px; font-size:14px; text-align:left }
+input[type=range] { width:100%; padding:0; border:0; background:none; accent-color:var(--ember) }
+select { font:inherit; color:inherit; background:var(--bark); border:1px solid var(--line); border-radius:10px; padding:6px 10px }
+#people small { margin-left:auto; color:var(--dim) }
+#fxlog { min-height:1.5em; color:var(--glow) }
+#tip { padding:0 22px 14px; color:var(--dim); font-size:13px }
+#composer { display:flex; gap:10px; padding:14px 22px 8px }
+
+aside { overflow:auto; padding:20px; border-left:1px solid var(--line); display:flex; flex-direction:column; gap:16px }
+.fire { padding:16px; border-radius:22px; background:var(--moss); border:1px solid transparent }
+.fire.in { border-color:var(--ember); background:radial-gradient(circle at 50% 110%,#7a421b,var(--moss) 70%) }
+.seats { display:flex; flex-wrap:wrap; gap:12px; padding:14px 0; min-height:92px; align-items:center }
+.seat { width:62px; display:grid; justify-items:center; font-size:12px }
+.seat span:not(.avatar) { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.seat .avatar { width:44px; height:44px; font-size:18px }
+.seat small { color:var(--glow); min-height:18px }
+.talking .avatar { box-shadow:0 0 0 3px var(--ember),0 0 18px var(--glow) }
+.actions { display:flex; flex-wrap:wrap; gap:8px }
+#people { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:8px }
+#people li { display:flex; align-items:center; gap:10px; overflow-wrap:anywhere }
+#notice { color:var(--glow) }
+#notice:empty { display:none }
+@media (max-width:720px) { #app { grid-template:auto 1fr auto / 1fr } #top { flex-wrap:wrap } aside { border-left:0; border-top:1px solid var(--line); max-height:42vh } }
+</style>
+</head>
+<body>
+<form id="login">
+  <h1>Braise</h1>
+  <p>Un feu, tes potes, et on parle.</p>
+  <label for="name">Ton pseudo</label>
+  <input id="name" maxlength="24" required autofocus autocomplete="off">
+  <button class="warm">Entrer</button>
+  <p id="loginError" role="alert"></p>
+  <small class="empty">Version 2</small>
+</form>
+<main id="app" hidden>
+  <header id="top"><h1>Le Repaire</h1><nav id="tabs" aria-label="Salons texte"></nav><span id="count"></span></header>
+  <section id="talk">
+    <div id="stage"></div>
+    <div id="messages" role="log"></div>
+    <div id="emoji" hidden></div>
+    <form id="composer"><input id="text" aria-label="Message" autocomplete="off"><button type="button" id="emojiToggle" aria-label="Emojis">😎</button><button class="warm">Envoyer</button></form>
+    <p id="tip">À essayer : /dé, /pile, /oracle, /choix pizza, burger</p>
+  </section>
+  <aside>
+    <p id="notice" role="status"></p>
+    <div id="fires" style="display:grid;gap:16px"></div>
+    <section id="board" hidden>
+      <h2 style="font-size:17px">Boîte à sons</h2>
+      <div id="sounds"></div>
+      <p id="fxlog" role="status"></p>
+    </section>
+    <label>Volume des effets <input type="range" id="fxVolume" max="1" step="0.05"></label>
+    <label>Ton statut <select id="status"></select></label>
+    <section><h2 style="font-size:17px">En ligne</h2><ul id="people"></ul></section>
+  </aside>
+</main>
+<script type="module">import{joinRoom as Te}from"/lib.js";import{SECRET as fe}from"/secret.js";var y=(t,a,s,i,{to:x=s,type:M="sine",vol:g=.3}={})=>{let u=t.context,d=u.createOscillator(),f=u.createGain(),h=u.currentTime+a;d.type=M,d.frequency.setValueAtTime(s,h),d.frequency.exponentialRampToValueAtTime(x,h+i),f.gain.setValueAtTime(1e-4,h),f.gain.exponentialRampToValueAtTime(g,h+.01),f.gain.exponentialRampToValueAtTime(1e-4,h+i),d.connect(f).connect(t),d.start(h),d.stop(h+i)},oe=(t,a,s,{freq:i=1500,type:x="bandpass",vol:M=.3}={})=>{let g=t.context,u=g.currentTime+a,d=g.createBuffer(1,Math.ceil(g.sampleRate*s),g.sampleRate),f=d.getChannelData(0);for(let S=0;S<f.length;S++)f[S]=Math.random()*2-1;let h=g.createBufferSource(),v=g.createBiquadFilter(),O=g.createGain();h.buffer=d,v.type=x,v.frequency.value=i,O.gain.setValueAtTime(M,u),O.gain.exponentialRampToValueAtTime(1e-4,u+s),h.connect(v).connect(O).connect(t),h.start(u)},R=(t,a,s,i,x)=>a.forEach((M,g)=>y(t,g*s,M,i,x)),j={message:t=>R(t,[660,880],.07,.16,{vol:.15}),join:t=>R(t,[392,523,659],.08,.2,{type:"triangle"}),leave:t=>R(t,[659,523,392],.08,.2,{type:"triangle"}),mute:t=>y(t,0,440,.12,{to:220}),unmute:t=>y(t,0,330,.12,{to:660}),screen:t=>R(t,[523,784,1047],.1,.3,{vol:.2})},L={"📯 Klaxon":t=>[0,.22,.44].forEach((a,s)=>[370,466].forEach(i=>y(t,a,i,s===2?.8:.18,{type:"sawtooth",vol:.18}))),"🥁 Ba dum tss":t=>{y(t,0,180,.18,{to:70,vol:.7}),y(t,.2,130,.2,{to:50,vol:.7}),oe(t,.45,.9,{freq:6e3,type:"highpass"})},"👏 Applaudir":t=>{for(let a=0;a<70;a++)oe(t,Math.random()*2,.06,{freq:900+Math.random()*1500,vol:.4})},"❌ Buzzer":t=>[110,117].forEach(a=>y(t,0,a,.8,{type:"square",vol:.18})),"🎉 Victoire":t=>R(t,[523,659,784,1047,784,1047],.13,.3,{type:"square",vol:.12}),"🔫 Laser":t=>[0,.16,.32].forEach(a=>y(t,a,1800,.15,{to:150,type:"sawtooth",vol:.18})),"💨 Prout":t=>{for(let a=0;a<12;a++)y(t,a*.05,95-a*3+Math.random()*25,.07,{to:55,type:"sawtooth",vol:.35})},"😢 Échec":t=>R(t,[392,370,349,262],.28,.34,{type:"sawtooth",vol:.14}),"🦗 Malaise":t=>{for(let a=0;a<3;a++)for(let s=0;s<6;s++)y(t,a*.6+s*.05,4300,.04,{vol:.15})},"💥 Explosion":t=>{oe(t,0,1.6,{freq:400,type:"lowpass",vol:.9}),y(t,0,120,1,{to:30,vol:.6})},"👻 Fantôme":t=>{y(t,0,300,.7,{to:700}),y(t,.65,700,.9,{to:220})},"🔔 Cloche":t=>[523,1245,1670].forEach((a,s)=>y(t,0,a,2-s*.5,{vol:.25/(s+1)}))};var W=["général","jeux","mèmes","musique","clips","orga"];var Q=(t,a)=>typeof t=="string"&&t.length>0&&t.length<=a,ae=t=>!!t&&Q(t.id,64)&&Q(t.uid,200)&&Q(t.name,24)&&Q(t.text,2e3)&&W.includes(t.ch)&&Number.isFinite(t.ts)&&t.ts>0&&t.ts<Date.now()+864e5,re=(t,a)=>{let s=new Map(t.map(i=>[i.id,i]));for(let i of Array.isArray(a)?a:[])ae(i)&&!s.has(i.id)&&s.set(i.id,{id:i.id,uid:i.uid,name:i.name,text:i.text,ch:i.ch,ts:i.ts});return[...s.values()].sort((i,x)=>i.ts-x.ts||(i.id<x.id?-1:1)).slice(-500)};var Se=["Grand feu","Petit feu","Feu des gamers"],X=["Dispo","En jeu","Occupé","AFK"],Ee=[..."😂😭😎🥶😡🤔😴🤡💀👻🔥💯👍👎👏🙏❤💔🎮🏆🍕🎉👀🚀"],Y=t=>t[Math.floor(Math.random()*t.length)],Ae=t=>t==="/dé"?`🎲 lance le dé : ${Y([1,2,3,4,5,6])}`:t==="/pile"?`🪙 lance une pièce : ${Y(["pile","face"])}`:t==="/oracle"?`🔮 L'oracle répond : ${Y(["oui, fonce","non, oublie","demande à ta mère","les braises hésitent","évidemment","pas ce soir"])}`:t.startsWith("/choix ")?`🎯 Le sort a choisi : ${Y(t.slice(7).split(",").map(a=>a.trim()).filter(Boolean))||"rien"}`:t,Me=t=>t.split(/(https?:\/\/[^\s<>"]+)/).map((a,s)=>{if(s%2===0)return a;let i=p("a","",a);return i.href=a,i.target="_blank",i.rel="noopener noreferrer",i}),c=t=>document.getElementById(t),p=(t,a,s)=>{let i=document.createElement(t);return a&&(i.className=a),s!==void 0&&(i.textContent=s),i},Ce=t=>[...t].reduce((a,s)=>(a*31+s.charCodeAt(0))%360,7),se=(t,a)=>{let s=p("span","avatar",[...a][0].toUpperCase());return s.style.background=`hsl(${Ce(t)} 55% 68%)`,s},$={};try{$=JSON.parse(localStorage.volumes||"{}")||{}}catch{}var A=[];try{A=re([],JSON.parse(localStorage.messages||"[]"))}catch{}var P=W[0],ce=new Set;c("login").onsubmit=t=>{t.preventDefault();let a=c("name").value.trim();a&&(localStorage.name=a,ke(a).catch(s=>{c("loginError").textContent="Connexion impossible : "+s.message}))};c("name").value=localStorage.name||"";async function ke(t){c("login").querySelector("button").disabled=!0;let a=Te({appId:"braise-"+fe.slice(0,16),password:fe},"repaire"),{userId:s}=await a.getSelf(),i=a.makeUserState("profile",{name:"",voice:"",muted:!1,screen:!1,status:X[0]}),x=a.makeAction("fx"),M=a.makeAction("chat"),g=a.makeAction("past"),u="",d=!1,f=null,h=!1,v=null,O=X[0],S={mic:new Map,screen:new Map},G=new Map,D=new Map,B=new AudioContext,b=B.createGain();b.gain.value=Number(localStorage.fxVolume??.6),b.connect(B.destination);let w=e=>{let n=e===s?{name:t,voice:u,muted:d,screen:!!v,status:O}:i.getAll()[e];return n&&typeof n.name=="string"&&n.name?{...n,name:n.name.slice(0,24)}:{name:"Invité",voice:"",muted:!1}},he=()=>[s,...Object.keys(a.getUsers()).filter(e=>e!==s)],q=()=>i.set({name:t,voice:u,muted:d,screen:!!v,status:O}),ie=e=>{let n=B.createMediaStreamSource(e),o=B.createAnalyser();o.fftSize=512,n.connect(o);let r=new Float32Array(512);return{loud:()=>(o.getFloatTimeDomainData(r),Math.hypot(...r)/Math.sqrt(512)>.015),stop:()=>n.disconnect()}},F=null,le=(e,n,o,r)=>{if(!n||!r)return J(e,o,!0);if(S[e].has(o))return;let l=n.clone();e==="mic"&&l.getTracks().forEach(T=>{T.enabled=!d}),S[e].set(o,l),a.addStream(l,{target:o,metadata:{kind:e}}).catch(console.error)},I=()=>{let e=a.getPeers();for(let[n,{userId:o}]of Object.entries(e)){let r=!!u&&w(o).voice===u;le("mic",f,n,r),le("screen",v,n,r);let l=D.get(n);l&&(l.audio.muted=!r)}},J=(e,n,o)=>{let r=S[e].get(n);r&&(S[e].delete(n),o&&a.removeStream(r,{target:n}),r.getTracks().forEach(l=>l.stop()))},ue=e=>{let n=D.get(e);n&&(n.audio.srcObject=null,n.meter.stop(),D.delete(e))},pe=(e,n)=>{let o=p("figure"),r=p("video"),l=p("button","quiet","Plein écran");r.autoplay=r.playsInline=r.muted=!0,r.srcObject=e,l.onclick=()=>o.requestFullscreen().catch(console.error);let T=p("figcaption","",n);return T.append(l),o.append(r,T),{tile:o,video:r}},z=null,Z=()=>{if(v){for(let e of[...S.screen.keys()])J("screen",e,!0);v.getTracks().forEach(e=>{e.onended=null,e.stop()}),v=z=null,q(),E()}},ge=async()=>{try{let e=navigator.mediaDevices.getSupportedConstraints().restrictOwnAudio,n=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{max:30},height:{max:1080}},audio:e?{restrictOwnAudio:!0,echoCancellation:!1,noiseSuppression:!1}:!1});if(!u||v)return n.getTracks().forEach(o=>o.stop());v=n,z=pe(n,"Ton écran"),n.getVideoTracks()[0].onended=Z,N(""),j.screen(b),q(),I(),E()}catch(e){e.name!=="NotAllowedError"&&N("Impossible de partager l'écran : "+e.message)}},de=()=>{let e=z?[z.tile]:[];for(let o of G.values()){let r=w(o.userId),l=!!u&&r.voice===u&&r.screen===!0;o.video.muted=!l,l&&e.push(o.tile)}let n=c("stage");(e.length!==n.children.length||e.some((o,r)=>o!==n.children[r]))&&(n.replaceChildren(...e),e.forEach(o=>o.firstChild.play().catch(()=>{})))},ve=async e=>{if(!h){h=!0;try{e&&!f&&(f=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:!0,noiseSuppression:!0,autoGainControl:!0}}),B.resume(),F=ie(f)),u=e,u||Z(),!u&&f&&(F.stop(),f.getTracks().forEach(n=>n.stop()),f=F=null),N(""),q()}catch{N("Micro introuvable ou refusé. Autorise-le via le cadenas en haut de la fenêtre, puis réessaie.")}finally{h=!1}I(),E()}},ye=e=>{d=e;for(let n of[f,...S.mic.values()])n?.getTracks().forEach(o=>{o.enabled=!e});j[e?"mute":"unmute"](b),q(),E()},N=e=>{c("notice").textContent=e},ee=e=>{let n=new Set(A.map(o=>o.id));A=re(A,e),localStorage.messages=JSON.stringify(A);for(let o of A)!n.has(o.id)&&o.ch!==P&&ce.add(o.ch);te(),K()},te=()=>c("tabs").replaceChildren(...W.map(e=>{let n=p("button",ce.has(e)?"unread":"",e);return n.setAttribute("aria-current",e===P),n.onclick=()=>{P=e,ce.delete(e),c("text").placeholder=`Écrire dans ${e}…`,te(),K(!0)},n})),K=e=>{let n=c("messages"),o=e||n.scrollHeight-n.scrollTop-n.clientHeight<80,r=A.filter(l=>l.ch===P);n.replaceChildren(...r.map(l=>{let T=p("article",l.uid===s?"mine":""),V=p("div","bubble"),U=p("header");U.append(p("b","",l.name),p("time","",new Date(l.ts).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})));let m=p("p");return m.append(...Me(l.text)),V.append(U,m),T.append(se(l.uid,l.name),V),T})),r.length||n.append(p("p","empty","Rien ici pour le moment. Lance la discussion !")),o&&(n.scrollTop=n.scrollHeight)},ne=new Set,E=()=>{let e=he(),n=new Set(u?e.filter(o=>w(o).voice===u):[]);[...n].some(o=>!ne.has(o))?j.join(b):[...ne].some(o=>!n.has(o))&&j.leave(b),ne=n,c("board").hidden=!u,de(),c("count").textContent=e.length===1?"Toi seul en ligne":`${e.length} en ligne`,c("people").replaceChildren(...e.map(o=>{let r=w(o),l=p("li");return l.append(se(o,r.name),p("span","",r.name+(o===s?" (toi)":"")),p("small","",X.includes(r.status)?r.status:X[0])),l})),c("fires").replaceChildren(...Se.map(o=>{let r=e.filter(m=>w(m).voice===o),l=p("section","fire"+(u===o?" in":"")),T=p("div","seats");for(let m of r){let C=w(m),H=p("div","seat");if(H.dataset.uid=m,H.append(se(m,C.name),p("span","",C.name),p("small","",[C.muted&&"muet",C.screen&&"écran"].filter(Boolean).join(" · "))),u===o&&m!==s){let k=p("input");k.type="range",k.max=1,k.step=.05,k.value=$[m]??1,k.setAttribute("aria-label","Volume de "+C.name),k.oninput=()=>{$[m]=Number(k.value),localStorage.volumes=JSON.stringify($);let be=a.getPeers();for(let[xe,we]of D)be[xe]?.userId===m&&(we.audio.volume=$[m])},H.append(k)}T.append(H)}r.length||T.append(p("p","empty","Personne autour du feu"));let V=p("div","actions"),U=p("button",u===o?"quiet":"warm",u===o?"Quitter":"Rejoindre le vocal");if(U.onclick=()=>ve(u===o?"":o),V.append(U),u===o){let m=p("button","quiet",d?"Réactiver le micro":"Couper le micro");m.setAttribute("aria-pressed",d),m.onclick=()=>ye(!d);let C=p("button","quiet",v?"Arrêter l'écran":"Partager l'écran");C.onclick=v?Z:ge,V.prepend(m,C)}return l.append(p("h3","",o),T,V),l}))};i.onChange(()=>{I(),E()}),a.onPeerJoin(({peerId:e})=>{A.length&&g.send(A,{target:e}).catch(console.error),I(),E()}),a.onPeerLeave(({peerId:e})=>{J("mic",e,!1),J("screen",e,!1),ue(e);let n=G.get(e);n&&(n.video.srcObject=null),G.delete(e),E()}),a.onPeerStream((e,{peerId:n,userId:o,metadata:r})=>{if(r?.kind==="screen")return G.set(n,{...pe(e,"Écran de "+w(o).name),userId:o}),j.screen(b),de();ue(n);let l=new Audio;l.srcObject=e,l.volume=Math.min(1,Math.max(0,Number($[o]??1))),l.muted=!u||w(o).voice!==u,l.play().catch(console.error),D.set(n,{audio:l,meter:ie(e)})}),a.onError(e=>{console.warn(e),e.code==="peer-connect-failed"&&N("Un pote n'arrive pas à se connecter : sa box ou la tienne bloque la liaison directe. Essayez un partage de connexion 4G/5G.")}),M.onMessage((e,{userId:n})=>{!ae(e)||e.uid!==n||(ee([e]),j.message(b))});let _=new Map;x.onMessage((e,{userId:n})=>{!Object.hasOwn(L,e)||!u||w(n).voice!==u||Date.now()-(_.get(n)||0)<900||(_.set(n,Date.now()),L[e](b),c("fxlog").textContent=`${w(n).name} : ${e}`)}),c("sounds").replaceChildren(...Object.keys(L).map(e=>{let n=p("button","",e);return n.onclick=()=>{if(Date.now()-(_.get(s)||0)<1e3)return;_.set(s,Date.now()),L[e](b),c("fxlog").textContent="Toi : "+e;let o=Object.entries(a.getPeers()).filter(([,r])=>w(r.userId).voice===u).map(([r])=>r);o.length&&x.send(e,{target:o}).catch(console.error)},n})),c("fxVolume").value=b.gain.value,c("fxVolume").oninput=()=>{b.gain.value=localStorage.fxVolume=c("fxVolume").value},c("status").replaceChildren(...X.map(e=>new Option(e))),c("status").onchange=()=>{O=c("status").value,q(),E()},c("emoji").replaceChildren(...Ee.map(e=>{let n=p("button","",e);return n.type="button",n.onclick=()=>{c("text").setRangeText(e,c("text").selectionStart,c("text").selectionEnd,"end"),c("text").focus()},n})),c("emojiToggle").onclick=()=>{c("emoji").hidden=!c("emoji").hidden},g.onMessage(e=>ee(e)),c("composer").onsubmit=e=>{e.preventDefault();let n=Ae(c("text").value.trim()).slice(0,2e3);if(!n)return;let o={id:crypto.randomUUID(),uid:s,name:t,text:n,ch:P,ts:Date.now()};c("text").value="",ee([o]),M.send(o).catch(console.error),K(!0)},setInterval(()=>{let e=new Set;F&&!d&&F.loud()&&e.add(s);let n=a.getPeers();for(let[o,r]of D)!r.audio.muted&&r.meter.loud()&&e.add(n[o]?.userId);document.querySelectorAll(".seat").forEach(o=>o.classList.toggle("talking",e.has(o.dataset.uid)))},150),q(),c("text").maxLength=2e3,c("text").placeholder=`Écrire dans ${P}…`,c("login").hidden=!0,c("app").hidden=!1,te(),K(!0),E(),c("text").focus()}
+</script>
+</body>
+</html>
